@@ -49,7 +49,8 @@ pub fn load_workspace(
 
     let mut project_workspace = load_project_workspace(&project_path, &cargo_config, &progress)?;
 
-    let (package, target) = select_package_and_target(&project_workspace, project_options)?;
+    let (package, target) =
+        select_package_and_target(&project_workspace, project_options, &project_path)?;
 
     if general_options.verbose {
         eprintln!();
@@ -197,6 +198,7 @@ pub fn load_project_workspace(
 pub fn select_package_and_target(
     project_workspace: &project_model::ProjectWorkspace,
     options: &ProjectOptions,
+    project_path: &Path,
 ) -> anyhow::Result<(project_model::PackageData, project_model::TargetData)> {
     let cargo_workspace = match project_workspace.kind {
         project_model::ProjectWorkspaceKind::Cargo { ref cargo, .. } => Ok(cargo),
@@ -208,7 +210,7 @@ pub fn select_package_and_target(
         }
     }?;
 
-    let package_idx = select_package(cargo_workspace, options)?;
+    let package_idx = select_package(cargo_workspace, options, project_path)?;
     let package = cargo_workspace[package_idx].clone();
     tracing::debug!("Selected package: {:#?}", package.name);
 
@@ -222,6 +224,7 @@ pub fn select_package_and_target(
 pub fn select_package(
     workspace: &project_model::CargoWorkspace,
     options: &ProjectOptions,
+    project_path: &Path,
 ) -> anyhow::Result<project_model::Package> {
     let packages: Vec<_> = workspace
         .packages()
@@ -275,6 +278,14 @@ pub fn select_package(
 
     if package_count == 1 {
         return Ok(packages[0]);
+    }
+
+    // An explicit Cargo.toml can identify a member of a multi-package workspace.
+    if let Some(&package_idx) = packages.iter().find(|&&idx| {
+        let manifest: &Path = workspace[idx].manifest.as_ref();
+        manifest == project_path
+    }) {
+        return Ok(package_idx);
     }
 
     Err(anyhow::anyhow!(
