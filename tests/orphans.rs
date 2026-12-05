@@ -66,3 +66,38 @@ mod underscore_names {
         project: orphan_underscores
     );
 }
+
+#[test]
+fn member_manifest_selects_package() {
+    let run = |args: &[&str], success| {
+        let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+        util::output(util::cmd("member_manifest_workspace", args.iter()), success)
+    };
+
+    run(&["orphans", "--manifest-path", "member/Cargo.toml"], true);
+
+    // A virtual workspace manifest or the default directory still needs --package.
+    for args in [
+        vec!["orphans", "--manifest-path", "Cargo.toml"],
+        vec!["orphans"],
+    ] {
+        let (_, stderr) = run(&args, false);
+        assert!(
+            stderr.contains("Multiple packages present in workspace"),
+            "{stderr}"
+        );
+    }
+
+    // An explicit package still takes precedence over the member manifest.
+    let (stdout, _) = run(
+        &[
+            "structure",
+            "--manifest-path",
+            "member/Cargo.toml",
+            "--package",
+            "other",
+        ],
+        true,
+    );
+    assert!(stdout.contains("other_only"), "{stdout}");
+}
