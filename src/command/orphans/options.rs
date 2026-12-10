@@ -15,7 +15,7 @@ pub struct Options {
     #[command(flatten)]
     pub project: ProjectOptions,
 
-    /// Returns a failure code if one or more orphans are found.
+    /// Report orphan diagnostics as errors instead of warnings.
     #[arg(long = "deny")]
     pub deny: bool,
 
