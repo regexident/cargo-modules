@@ -290,7 +290,7 @@ Options:
       --features <FEATURES>            List of features to activate. This will be ignored if `--cargo-all-features` is provided
       --target <TARGET>                Analyze for target triple
       --manifest-path <MANIFEST_PATH>  Path to Cargo.toml [default: .]
-      --deny                           Returns a failure code if one or more orphans are found
+      --deny                           Report orphan diagnostics as errors instead of warnings
       --cfg-test                       Analyze with `#[cfg(test)]` enabled (i.e as if built via `cargo test`)
   -h, --help                           Print help
 ```
@@ -335,6 +335,9 @@ Error: Found 2 orphans in crate 'orphans'
 ```
 
 (Project source code: [orphans/src/lib.rs](./tests/projects/orphans/src/lib.rs))
+
+If the scan finds any orphans, the command exits unsuccessfully with or without
+`--deny`. The flag only changes the severity shown in the diagnostic output.
 
 ### No-Color Mode
 
