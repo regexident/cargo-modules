@@ -185,6 +185,7 @@ Options:
       --no-types                       Filter out types (e.g. structs, unions, enums) from graph
       --no-uses                        Filter out "use" edges from graph
       --acyclic                        Require graph to be acyclic
+      --hide-transitive-uses           Hide transitive "uses" edges in acyclic "uses" views
       --layout <LAYOUT>                The graph layout algorithm to use (e.g. none, dot, neato, twopi, circo, fdp, sfdp) [default: neato]
       --focus-on <FOCUS_ON>            Focus the graph on a particular path or use-tree's environment, e.g. "foo::bar::{self, baz, blee::*}"
       --max-depth <MAX_DEPTH>          The maximum depth of the generated graph relative to the crate's root node, or nodes selected by '--focus-on'
@@ -222,6 +223,13 @@ See "./docs/dependencies_output.dot" for the corresponding raw dot file.
 ```
 
 (Project source code: [readme_graph_example/src/lib.rs](./tests/projects/readme_graph_example/src/lib.rs))
+
+Use `cargo modules dependencies --hide-transitive-uses` to hide redundant
+`uses` arrows in the rendered graph. For example, if the displayed graph has
+`A -> B -> C` through `uses` edges, the direct `A -> C` `uses` arrow is hidden.
+Filtering and focus apply first, so hidden nodes cannot supply the alternate
+path. If the displayed `uses` edges contain a cycle, no arrows are hidden.
+Structural `owns` edges and `--acyclic` validation are unchanged.
 
 #### Node Structure
 

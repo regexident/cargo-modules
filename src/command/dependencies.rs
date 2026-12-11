@@ -9,3 +9,4 @@ pub(super) mod cycles;
 pub(super) mod filter;
 pub(super) mod printer;
 pub(super) mod theme;
+pub(super) mod transitive;

@@ -37,6 +37,7 @@ Options:
       --no-pub-modules                 Filter out `pub(module)` items
       --no-pub-super                   Filter out `pub(super)` items
       --acyclic                        Require graph to be acyclic
+      --hide-transitive-uses           Hide transitive "uses" edges in acyclic "uses" views
       --layout <LAYOUT>                The graph layout algorithm to use (e.g. none, dot, neato, twopi, circo, fdp, sfdp) [default: neato]
       --splines <SPLINES>              The different types to draw lines between nodes (e.g. none, line, spline, ortho) [default: line]
       --focus-on <FOCUS_ON>            Focus the graph on a particular path or use-tree's environment, e.g. "foo::bar::{self, baz, blee::*}"

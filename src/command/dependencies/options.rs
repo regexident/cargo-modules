@@ -99,6 +99,10 @@ pub struct Options {
     #[arg(long = "acyclic", conflicts_with = "focus_on")]
     pub acyclic: bool,
 
+    /// Hide transitive "uses" edges in acyclic "uses" views.
+    #[arg(long = "hide-transitive-uses")]
+    pub hide_transitive_uses: bool,
+
     /// The graph layout algorithm to use
     /// (e.g. none, dot, neato, twopi, circo, fdp, sfdp).
     #[arg(long = "layout", default_value = "neato")]
