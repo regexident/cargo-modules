@@ -24,6 +24,7 @@ use crate::{
 use super::{
     options::Options,
     theme::{edge_styles, node_styles},
+    transitive::hidden_edges,
 };
 
 const INDENTATION: &str = "    ";
@@ -158,7 +159,13 @@ impl<'a> Printer<'a> {
     }
 
     fn fmt_edges(&self, f: &mut dyn fmt::Write, graph: &Graph<Node, Edge>) -> fmt::Result {
-        let mut lines: Vec<_> = graph.edge_indices().map(|edge_idx| {
+        let hidden = self
+            .options
+            .hide_transitive_uses
+            .then(|| hidden_edges(graph));
+        let mut lines: Vec<_> = graph.edge_indices().filter(|edge_idx| {
+            !hidden.as_ref().is_some_and(|hidden| hidden.contains(edge_idx))
+        }).map(|edge_idx| {
             let edge = &graph[edge_idx];
             let (source_idx, target_idx) = graph.edge_endpoints(edge_idx).unwrap();
 
